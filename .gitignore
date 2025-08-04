@@ -1,0 +1,50 @@
+# --- Environment / Secrets ---
+# Never commit your environment variables file.
+.env
+.env.*
+
+# --- Databases ---
+# Django's default SQLite database.
+db.sqlite3
+db.sqlite3-journal
+
+# ChromaDB vector store. This is generated data, not source code.
+chroma_db/
+
+# --- Django Specific ---
+# User-uploaded files.
+media/
+
+# Static files collected for production (good practice to include).
+staticfiles/
+*.log
+
+# --- Python General ---
+# Compiled Python files.
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+
+# --- Virtual Environments ---
+# Our project uses .venv, but these are other common names.
+.venv/
+venv/
+env/
+ENV/
+
+# --- IDE / Editor Config ---
+# For editors like VS Code and PyCharm.
+.vscode/
+.idea/
+
+# --- Temporary Test Files ---
+# The test script we created for the Django shell.
+shell_test.py
+repomix-output.xml
+docs/

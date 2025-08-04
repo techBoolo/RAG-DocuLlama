@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {# The title can be overridden by child templates #}
+    <title>{% block title %}DocuLlama Admin{% endblock %}</title>
+    <style>
+        /* This is the same styling from home.html */
+        body { font-family: system-ui, sans-serif; margin: 2em; background-color: #f8f9fa; }
+        .container { max-width: 800px; margin: auto; background-color: white; padding: 2em; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h1 { color: #333; }
+        a { color: #007bff; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        form { display: flex; flex-direction: column; gap: 1.5em; }
+        /* Style all relevant input types to be consistent */
+        select, textarea, input[type="text"], input[type="password"], input[type="file"] {
+            font-size: 1em;
+            padding: 0.75em;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        label { margin-bottom: 0.25em; display: block; }
+        button { font-size: 1.1em; padding: 0.75em; background-color: #007bff; color: white; border: none; cursor: pointer; border-radius: 4px; }
+        button:hover { background-color: #0056b3; }
+        .messages { list-style-type: none; padding: 0; margin: 0 0 1.5em 0; }
+        .messages li { padding: 1em; margin-bottom: 1em; border-radius: 5px; }
+        .messages .error { color: #721c24; background-color: #f8d7da; border: 1px solid #f5c6cb; }
+        .messages .success { color: #155724; background-color: #d4edda; border: 1px solid #c3e6cb; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        
+        <div style="margin-bottom: 2em;">
+            <a href="{% url 'home' %}">← Back to Home</a>
+
+            {% if request.session.is_admin_authenticated %}
+              <span style="margin: 0 0.5em; color: #ccc;">|</span>
+              <a href="{% url 'manage_logout' %}">Logout</a>
+            {% endif %}
+        </div>
+
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                    <li class="{{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        {# This block is where child templates will insert their content #}
+        {% block content %}
+        {% endblock %}
+    </div>
+</body>
+</html>

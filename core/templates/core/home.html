@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DocuLlama - Ask a Question</title>
+    <style>
+        /* ... (styles from before remain the same) ... */
+        body { font-family: system-ui, sans-serif; margin: 2em; background-color: #f8f9fa; }
+        .container { max-width: 800px; margin: auto; background-color: white; padding: 2em; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h1 { color: #333; }
+        form { display: flex; flex-direction: column; gap: 1.5em; }
+        select, textarea { font-size: 1em; padding: 0.75em; border: 1px solid #ccc; border-radius: 4px; width: 100%; box-sizing: border-box; }
+        button { font-size: 1.1em; padding: 0.75em; background-color: #007bff; color: white; border: none; cursor: pointer; border-radius: 4px; }
+        button:hover { background-color: #0056b3; }
+        .answer-section { display: none; margin-top: 2em; padding: 1.5em; border: 1px solid #eee; border-radius: 4px; background-color: #fdfdfd; }
+        .answer-section h2 { margin-top: 0; }
+        .answer-section pre { white-space: pre-wrap; word-wrap: break-word; font-family: monospace; line-height: 1.6; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Ask DocuLlama</h1>
+        <p>Select a document and ask a question about its content.</p>
+
+        <!-- The form now has an ID for our JavaScript to hook into -->
+        <form id="query-form">
+            {% csrf_token %}
+            <div>
+                <label for="document_id">1. Select a Document:</label>
+                <select name="document_id" id="document_id" required>
+                    <option value="">--- Please select a document ---</option>
+                    {% for doc in documents %}
+                        <option value="{{ doc.id }}">{{ doc.title }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="question">2. Ask your Question:</label>
+                <textarea name="question" id="question" rows="4" required></textarea>
+            </div>
+            <button type="submit">Get Answer</button>
+        </form>
+
+        <!-- The answer section, initially hidden. We'll show it with JS -->
+        <div id="answer-section" class="answer-section">
+            <h2>Answer</h2>
+            <!-- The answer will be streamed into this <pre> tag -->
+            <pre id="answer-content"></pre>
+        </div>
+    </div>
+
+    <script>
+        // --- JAVASCRIPT TO HANDLE STREAMING RESPONSE ---
+        const form = document.getElementById('query-form');
+        const answerSection = document.getElementById('answer-section');
+        const answerContent = document.getElementById('answer-content');
+
+        form.addEventListener('submit', async (event) => {
+            // 1. Prevent the default form submission (which causes a page reload)
+            event.preventDefault();
+
+            // 2. Clear previous answer and show the answer section
+            answerContent.textContent = '';
+            answerSection.style.display = 'block';
+
+            // 3. Get form data
+            const formData = new FormData(form);
+
+            try {
+                // 4. Make the fetch request to our server
+                const response = await fetch('/', {
+                    method: 'POST',
+                    body: formData,
+                    // Note: We don't set Content-Type header; browser does it for FormData
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                // 5. Get a reader for the response body stream
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+
+                // 6. Read from the stream until it's finished
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) {
+                        break; // The stream has ended
+                    }
+                    // Decode the chunk of data (which is a Uint8Array) to a string
+                    const chunk = decoder.decode(value, { stream: true });
+                    // Append the new chunk to our answer display
+                    answerContent.textContent += chunk;
+                }
+            } catch (error) {
+                // Display any errors in the answer box
+                answerContent.textContent = 'An error occurred while fetching the answer. Please check the console for details.';
+                console.error('Streaming Error:', error);
+            }
+        });
+    </script>
+    <footer style="text-align: center; margin-top: 2em; font-size: 0.9em; color: #666;">
+        <p><a href="{% url 'manage_upload' %}">Admin Document Upload</a></p>
+    </footer>
+</body>
+</html>
